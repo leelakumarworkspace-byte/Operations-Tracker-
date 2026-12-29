@@ -7,21 +7,24 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #f5f5f7;
-      --surface: #ffffff;
-      --surface-alt: #f5f5f7;
+      --bg-top: #e8f1fb;
+      --bg-mid: #f2f4f8;
+      --bg-bottom: #e9f5ee;
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-input: rgba(244, 247, 252, 0.9);
       --text: #1d1d1f;
-      --text-secondary: #6e6e73;
-      --border: rgba(0, 0, 0, 0.08);
+      --text-secondary: #5e6673;
+      --border: rgba(255, 255, 255, 0.65);
+      --hairline: rgba(15, 23, 42, 0.08);
       --blue: #0071e3;
       --blue-hover: #0077ed;
       --green: #34c759;
-      --green-soft: rgba(52, 199, 89, 0.12);
-      --green-text: #1b7e34;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --green-text: #166534;
       --red: #ff3b30;
-      --red-soft: rgba(255, 59, 48, 0.1);
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-      --radius: 20px;
+      --red-soft: rgba(255, 59, 48, 0.12);
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+      --radius: 22px;
     }
 
     * {
@@ -32,19 +35,22 @@
 
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
       color: var(--text);
-      padding-bottom: 48px;
+      padding-bottom: 52px;
     }
 
+    /* Frosted Glass Sticky Header */
     .nav {
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(242, 245, 250, 0.78);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--hairline);
     }
 
     .nav-inner {
@@ -59,16 +65,16 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 600;
       letter-spacing: -0.02em;
     }
 
     .brand span {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: var(--text-secondary);
       display: block;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .pill {
@@ -76,7 +82,7 @@
       font-weight: 600;
       padding: 6px 12px;
       border-radius: 999px;
-      background: #e8e8ed;
+      background: rgba(15, 23, 42, 0.06);
       color: var(--text-secondary);
       white-space: nowrap;
       display: inline-flex;
@@ -106,15 +112,17 @@
       margin: 0 auto;
       padding: 20px 16px;
       display: grid;
-      gap: 18px;
+      gap: 16px;
     }
 
     .card {
       background: var(--surface);
+      backdrop-filter: saturate(160%) blur(20px);
+      -webkit-backdrop-filter: saturate(160%) blur(20px);
       border-radius: var(--radius);
       padding: 20px;
-      box-shadow: var(--shadow);
       border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
 
     .section-eyebrow {
@@ -127,11 +135,6 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-
-    @media (max-width: 520px) {
-      .grid-3 { grid-template-columns: 1fr; }
-    }
 
     label {
       display: block;
@@ -145,8 +148,8 @@
       width: 100%;
       padding: 11px 13px;
       border-radius: 12px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      background: var(--surface-alt);
+      border: 1px solid var(--hairline);
+      background: var(--surface-input);
       color: var(--text);
       font-size: 0.9rem;
       outline: none;
@@ -154,22 +157,22 @@
     }
 
     input:focus, select:focus {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.95);
       border-color: var(--blue);
       box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
     }
 
     input[readonly] {
       color: var(--text-secondary);
-      background: #f0f0f3;
+      background: rgba(226, 232, 240, 0.45);
     }
 
     input[type="file"] {
       padding: 8px 10px;
       font-size: 0.8rem;
-      background: #fafafa;
     }
 
+    /* Shift Banner */
     .shift-banner {
       display: flex;
       justify-content: space-between;
@@ -177,20 +180,23 @@
       padding: 16px 20px;
       border-radius: var(--radius);
       background: var(--surface);
+      backdrop-filter: saturate(160%) blur(20px);
+      -webkit-backdrop-filter: saturate(160%) blur(20px);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
     }
 
     .shift-banner.active {
-      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(220, 252, 231, 0.78) 100%);
       border-color: rgba(52, 199, 89, 0.35);
     }
 
-    .shift-title { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
+    .shift-title { font-size: 0.96rem; font-weight: 600; letter-spacing: -0.01em; }
     .shift-banner.active .shift-title { color: var(--green-text); }
     .shift-sub { font-size: 0.8rem; color: var(--text-secondary); margin-top: 3px; }
     .timer-display { font-variant-numeric: tabular-nums; font-size: 1.25rem; font-weight: 600; }
 
+    /* Buttons */
     .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     button {
@@ -209,12 +215,12 @@
     }
 
     button:active:not(:disabled) { transform: scale(0.98); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
     button small { font-size: 0.72rem; font-weight: 400; opacity: 0.85; }
 
-    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(0, 113, 227, 0.22); }
     .btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
-    .btn-soft { background: #e8e8ed; color: var(--text); }
+    .btn-soft { background: rgba(15, 23, 42, 0.07); color: var(--text); }
     .btn-done { background: var(--green-soft); color: var(--green-text); }
     .btn-out { background: var(--red-soft); color: var(--red); }
 
@@ -226,23 +232,50 @@
       background: var(--text);
       color: #fff;
       font-size: 0.92rem;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
     }
 
+    /* Map Card */
     .map-card { padding: 10px; }
-    #map { height: 190px; border-radius: 14px; overflow: hidden; background: #e5e5ea; }
-    .coord-bar { padding: 10px 8px 4px; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary); }
+    #map { height: 205px; border-radius: 15px; overflow: hidden; background: #dbe4ee; }
+    .coord-bar {
+      padding: 10px 8px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+    .gmap-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 113, 227, 0.1);
+    }
 
-    .toast { text-align: center; font-size: 0.82rem; font-weight: 500; color: var(--green-text); margin-top: 10px; min-height: 1.2em; }
+    .toast {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--green-text);
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
 
+    /* History Table */
     .table-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .link-danger { background: none; border: 0; color: var(--red); font-size: 0.78rem; font-weight: 500; padding: 4px 8px; cursor: pointer; }
     .table-wrap { overflow-x: auto; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 11px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th, td { padding: 11px 8px; text-align: left; border-bottom: 1px solid var(--hairline); }
     th { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
     tbody tr:last-child td { border-bottom: 0; }
-    tfoot td { font-weight: 600; font-size: 0.9rem; border-top: 2px solid var(--border); border-bottom: 0; padding-top: 12px; }
+    tfoot td { font-weight: 600; font-size: 0.9rem; border-top: 2px solid var(--hairline); border-bottom: 0; padding-top: 12px; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .hidden { display: none; }
   </style>
@@ -272,7 +305,6 @@
           <input id="role" value="Operator" readonly />
         </div>
       </div>
-
       <div class="grid-2" style="margin-top: 12px;">
         <div>
           <label for="empName">Operator Name</label>
@@ -283,7 +315,6 @@
           <input id="droneNo" readonly />
         </div>
       </div>
-
       <div class="grid-2" style="margin-top: 12px;">
         <div>
           <label for="todayDate">Date</label>
@@ -317,12 +348,13 @@
       </button>
     </div>
 
-    <!-- Live Map -->
+    <!-- Satellite Map + Open in Google Maps -->
     <section class="card map-card">
       <div id="map"></div>
       <div class="coord-bar">
         <span id="coordLine">Coordinates: --</span>
         <span id="trackLine">0 track pts</span>
+        <a id="gmapLink" class="gmap-link" href="https://www.google.com/maps" target="_blank" rel="noopener">Open in Google Maps</a>
       </div>
     </section>
 
@@ -397,7 +429,7 @@
             </tr>
           </thead>
           <tbody id="historyBody">
-            <tr><td colspan="5" style="color:#6e6e73; text-align:center; padding: 20px 0;">No fields saved yet.</td></tr>
+            <tr><td colspan="5" style="color:#5e6673; text-align:center; padding: 20px 0;">No fields saved yet.</td></tr>
           </tbody>
           <tfoot>
             <tr>
@@ -447,7 +479,7 @@
     let currentEmpId = read("apex_last_emp", "OP01");
     empSelect.value = currentEmpId;
 
-    const keyFor = (type, id = currentEmpId) => `apex_${type}_${id}_v4`;
+    const keyFor = (type, id = currentEmpId) => `apex_${type}_${id}_v5`;
 
     let shift = { active: false, startMs: null, shiftInTime: "", shiftOutTime: "" };
     let field = { arrivalTime: "", exitTime: "" };
@@ -489,11 +521,15 @@
     payMethodEl.addEventListener("change", togglePayId);
     togglePayId();
 
-    // Leaflet Map
-    const map = L.map("map", { zoomControl: false }).setView([17.1423, 80.4511], 13);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
-    const routeLine = L.polyline([], { color: "#0071e3", weight: 4 }).addTo(map);
-    const marker = L.circleMarker([17.1423, 80.4511], { radius: 7, color: "#fff", weight: 2, fillColor: "#0071e3", fillOpacity: 1 }).addTo(map);
+    // Free Satellite Map (Esri World Imagery) + live polyline
+    const map = L.map("map", { zoomControl: false }).setView([17.1423, 80.4511], 14);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19
+    }).addTo(map);
+    const routeLine = L.polyline([], { color: "#34c759", weight: 4 }).addTo(map);
+    const marker = L.circleMarker([17.1423, 80.4511], {
+      radius: 7, color: "#fff", weight: 2, fillColor: "#0071e3", fillOpacity: 1
+    }).addTo(map);
 
     const fmtTime = (d = new Date()) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const fmtDur = (ms) => {
@@ -581,11 +617,12 @@
           routeLine.addLatLng([lastPos.lat, lastPos.lng]);
           marker.setLatLng([lastPos.lat, lastPos.lng]);
           map.panTo([lastPos.lat, lastPos.lng]);
+
           document.getElementById("gpsStatus").textContent = `GPS ±${lastPos.acc}m`;
           document.getElementById("coordLine").textContent = `${lastPos.lat}, ${lastPos.lng}`;
           document.getElementById("trackLine").textContent = `${trackCount} track pts`;
+          document.getElementById("gmapLink").href = `https://www.google.com/maps?q=${lastPos.lat},${lastPos.lng}`;
 
-          // Throttle sheet pings to once every 30s to keep Live_Track fast for 10 operators
           const nowMs = Date.now();
           if (nowMs - lastPingMs >= 30000) {
             lastPingMs = nowMs;
@@ -735,7 +772,7 @@
     function renderHistory() {
       const tbody = document.getElementById("historyBody");
       if (!history.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:#6e6e73; text-align:center; padding: 20px 0;">No fields saved yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#5e6673; text-align:center; padding: 20px 0;">No fields saved yet.</td></tr>`;
         document.getElementById("totalAcres").textContent = "0.0";
         document.getElementById("totalMoney").textContent = "₹0";
         return;
