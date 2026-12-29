@@ -37,7 +37,6 @@
       padding-bottom: 48px;
     }
 
-    /* Frosted Glass Sticky Header */
     .nav {
       position: sticky;
       top: 0;
@@ -58,22 +57,17 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-    }
-
     .brand h1 {
       margin: 0;
       font-size: 1.05rem;
       font-weight: 600;
       letter-spacing: -0.02em;
-      color: var(--text);
     }
 
     .brand span {
       font-size: 0.72rem;
       color: var(--text-secondary);
+      display: block;
       margin-top: 1px;
     }
 
@@ -88,7 +82,6 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.25s ease;
     }
 
     .pill .dot {
@@ -108,7 +101,6 @@
       box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.25);
     }
 
-    /* Main Container */
     .container {
       max-width: 680px;
       margin: 0 auto;
@@ -178,7 +170,6 @@
       background: #fafafa;
     }
 
-    /* Live Shift Banner */
     .shift-banner {
       display: flex;
       justify-content: space-between;
@@ -188,7 +179,6 @@
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
-      transition: all 0.25s ease;
     }
 
     .shift-banner.active {
@@ -196,31 +186,11 @@
       border-color: rgba(52, 199, 89, 0.35);
     }
 
-    .shift-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
+    .shift-title { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
+    .shift-banner.active .shift-title { color: var(--green-text); }
+    .shift-sub { font-size: 0.8rem; color: var(--text-secondary); margin-top: 3px; }
+    .timer-display { font-variant-numeric: tabular-nums; font-size: 1.25rem; font-weight: 600; }
 
-    .shift-banner.active .shift-title {
-      color: var(--green-text);
-    }
-
-    .shift-sub {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      margin-top: 3px;
-    }
-
-    .timer-display {
-      font-variant-numeric: tabular-nums;
-      font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    /* Apple-style Buttons */
     .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     button {
@@ -229,7 +199,6 @@
       padding: 13px 14px;
       font-size: 0.88rem;
       font-weight: 600;
-      letter-spacing: -0.01em;
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
       display: flex;
@@ -241,23 +210,13 @@
 
     button:active:not(:disabled) { transform: scale(0.98); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    button small {
-      font-size: 0.72rem;
-      font-weight: 400;
-      opacity: 0.85;
-    }
+    button small { font-size: 0.72rem; font-weight: 400; opacity: 0.85; }
 
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
-
     .btn-soft { background: #e8e8ed; color: var(--text); }
-    .btn-soft:hover:not(:disabled) { background: #dcdce2; }
-
     .btn-done { background: var(--green-soft); color: var(--green-text); }
-
     .btn-out { background: var(--red-soft); color: var(--red); }
-    .btn-out:hover:not(:disabled) { background: rgba(255, 59, 48, 0.16); }
 
     .btn-save {
       width: 100%;
@@ -269,90 +228,26 @@
       font-size: 0.92rem;
     }
 
-    .btn-save:hover:not(:disabled) { background: #333336; }
-
-    /* Map */
     .map-card { padding: 10px; }
-    #map {
-      height: 195px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #e5e5ea;
-    }
-    .coord-bar {
-      padding: 10px 8px 4px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
+    #map { height: 190px; border-radius: 14px; overflow: hidden; background: #e5e5ea; }
+    .coord-bar { padding: 10px 8px 4px; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary); }
 
-    .toast {
-      text-align: center;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--green-text);
-      margin-top: 10px;
-      min-height: 1.2em;
-    }
+    .toast { text-align: center; font-size: 0.82rem; font-weight: 500; color: var(--green-text); margin-top: 10px; min-height: 1.2em; }
 
-    /* Clean Apple Table */
-    .table-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .link-danger {
-      background: none;
-      border: 0;
-      color: var(--red);
-      font-size: 0.78rem;
-      font-weight: 500;
-      padding: 4px 8px;
-      cursor: pointer;
-    }
-
+    .table-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .link-danger { background: none; border: 0; color: var(--red); font-size: 0.78rem; font-weight: 500; padding: 4px 8px; cursor: pointer; }
     .table-wrap { overflow-x: auto; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-
-    th, td {
-      padding: 11px 8px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 11px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
     tbody tr:last-child td { border-bottom: 0; }
-
-    tfoot td {
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--text);
-      border-top: 2px solid var(--border);
-      border-bottom: 0;
-      padding-top: 12px;
-    }
-
+    tfoot td { font-weight: 600; font-size: 0.9rem; border-top: 2px solid var(--border); border-bottom: 0; padding-top: 12px; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <!-- Sticky Frosted Nav -->
   <header class="nav">
     <div class="nav-inner">
       <div class="brand">
@@ -364,23 +259,31 @@
   </header>
 
   <main class="container">
-    <!-- Operator Details -->
+    <!-- Operator Roster Selection -->
     <section class="card">
-      <p class="section-eyebrow">Operator & Shift</p>
-      <div class="grid-3">
+      <p class="section-eyebrow">Operator Roster (OP01 – OP10)</p>
+      <div class="grid-2">
         <div>
-          <label for="empName">Operator Name</label>
-          <input id="empName" placeholder="Full Name" />
+          <label for="empIdSelect">Employee ID</label>
+          <select id="empIdSelect"></select>
         </div>
         <div>
-          <label for="empId">Employee ID</label>
-          <input id="empId" placeholder="EMP-01" />
+          <label for="role">Role</label>
+          <input id="role" value="Operator" readonly />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 12px;">
+        <div>
+          <label for="empName">Operator Name</label>
+          <input id="empName" readonly />
         </div>
         <div>
           <label for="droneNo">Drone No</label>
-          <input id="droneNo" placeholder="DR-01" />
+          <input id="droneNo" readonly />
         </div>
       </div>
+
       <div class="grid-2" style="margin-top: 12px;">
         <div>
           <label for="todayDate">Date</label>
@@ -402,7 +305,7 @@
       <div class="timer-display" id="timerDisplay">00:00:00</div>
     </section>
 
-    <!-- Shift In / Shift Out Controls -->
+    <!-- Shift In / Shift Out -->
     <div class="btn-grid">
       <button id="btnShiftIn" class="btn-blue">
         Shift In
@@ -479,7 +382,7 @@
     <!-- Work History (Text View Only) -->
     <section class="card">
       <div class="table-head">
-        <p class="section-eyebrow" style="margin: 0;">Work History</p>
+        <p class="section-eyebrow" style="margin: 0;">Work History (<span id="histEmpBadge">OP01</span>)</p>
         <button class="link-danger" id="btnResetDay">Clear Day</button>
       </div>
       <div class="table-wrap">
@@ -513,44 +416,69 @@
     // PASTE YOUR GOOGLE APPS SCRIPT /exec URL BELOW
     const WEBHOOK_URL = "";
 
-    const KEYS = {
-      profile: "apex_profile_v3",
-      shift: "apex_shift_v3",
-      field: "apex_field_v3",
-      history: "apex_history_v3"
-    };
+    // Built-in Operator Roster (OP01 to OP10)
+    const ROSTER = [
+      { empId: "OP01", role: "Operator", droneNo: "DR-01", name: "Shekar" },
+      { empId: "OP02", role: "Operator", droneNo: "DR-02", name: "Operator 2" },
+      { empId: "OP03", role: "Operator", droneNo: "DR-03", name: "Operator 3" },
+      { empId: "OP04", role: "Operator", droneNo: "DR-04", name: "Operator 4" },
+      { empId: "OP05", role: "Operator", droneNo: "DR-05", name: "Operator 5" },
+      { empId: "OP06", role: "Operator", droneNo: "DR-06", name: "Operator 6" },
+      { empId: "OP07", role: "Operator", droneNo: "DR-07", name: "Operator 7" },
+      { empId: "OP08", role: "Operator", droneNo: "DR-08", name: "Operator 8" },
+      { empId: "OP09", role: "Operator", droneNo: "DR-09", name: "Operator 9" },
+      { empId: "OP10", role: "Operator", droneNo: "DR-10", name: "Operator 10" }
+    ];
 
     const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
     const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-    // Auto Date & Day
+    // Populate Date & Day
     const nowInit = new Date();
     document.getElementById("todayDate").value = nowInit.toLocaleDateString("en-IN");
     document.getElementById("todayDay").value = nowInit.toLocaleDateString("en-IN", { weekday: "long" });
 
-    // Load saved operator profile
-    const profile = read(KEYS.profile, { name: "", empId: "", droneNo: "" });
-    document.getElementById("empName").value = profile.name || "";
-    document.getElementById("empId").value = profile.empId || "";
-    document.getElementById("droneNo").value = profile.droneNo || "";
+    // Populate Roster Dropdown
+    const empSelect = document.getElementById("empIdSelect");
+    empSelect.innerHTML = ROSTER.map(
+      (r) => `<option value="${r.empId}">${r.empId} — ${r.name} (${r.droneNo})</option>`
+    ).join("");
 
-    ["empName", "empId", "droneNo"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", () => {
-        write(KEYS.profile, {
-          name: document.getElementById("empName").value.trim(),
-          empId: document.getElementById("empId").value.trim(),
-          droneNo: document.getElementById("droneNo").value.trim()
-        });
-      });
-    });
+    let currentEmpId = read("apex_last_emp", "OP01");
+    empSelect.value = currentEmpId;
 
-    let shift = read(KEYS.shift, { active: false, startMs: null, shiftInTime: "", shiftOutTime: "" });
-    let field = read(KEYS.field, { arrivalTime: "", exitTime: "" });
-    let history = read(KEYS.history, []);
+    const keyFor = (type, id = currentEmpId) => `apex_${type}_${id}_v4`;
+
+    let shift = { active: false, startMs: null, shiftInTime: "", shiftOutTime: "" };
+    let field = { arrivalTime: "", exitTime: "" };
+    let history = [];
     let trackCount = 0;
     let watchId = null;
     let timerId = null;
     let lastPos = null;
+    let lastPingMs = 0;
+
+    function applyOperator() {
+      currentEmpId = empSelect.value;
+      write("apex_last_emp", currentEmpId);
+      const op = ROSTER.find((r) => r.empId === currentEmpId) || ROSTER[0];
+      document.getElementById("empName").value = op.name;
+      document.getElementById("role").value = op.role;
+      document.getElementById("droneNo").value = op.droneNo;
+      document.getElementById("histEmpBadge").textContent = op.empId;
+
+      shift = read(keyFor("shift"), { active: false, startMs: null, shiftInTime: "", shiftOutTime: "" });
+      field = read(keyFor("field"), { arrivalTime: "", exitTime: "" });
+      history = read(keyFor("history"), []);
+
+      stopGPS();
+      if (shift.active) startGPS();
+      renderHistory();
+      syncButtons();
+      updateTelemetry();
+    }
+
+    empSelect.addEventListener("change", applyOperator);
 
     // Payment method toggle
     const payMethodEl = document.getElementById("payMethod");
@@ -579,6 +507,16 @@
       setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 4000);
     }
 
+    function fileToBase64(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve({ base64: "", mime: "" });
+        const reader = new FileReader();
+        reader.onload = () => resolve({ base64: reader.result, mime: file.type || "image/jpeg" });
+        reader.onerror = () => resolve({ base64: "", mime: "" });
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function sendToGM(type, payload) {
       if (!WEBHOOK_URL || !navigator.onLine) return;
       try {
@@ -595,7 +533,7 @@
       const elapsed = shift.active && shift.startMs ? fmtDur(Date.now() - shift.startMs) : "00:00:00";
       document.getElementById("timerDisplay").textContent = elapsed;
       document.getElementById("telemetryLine").textContent = shift.active
-        ? "Live location sharing is active"
+        ? `Live sharing active (${currentEmpId})`
         : "Live location sharing is off";
     }
 
@@ -605,7 +543,7 @@
       pill.innerHTML = `<span class="dot"></span>${shift.active ? "Live" : "Offline"}`;
       pill.classList.toggle("live", shift.active);
       banner.classList.toggle("active", shift.active);
-      document.getElementById("shiftLabel").textContent = shift.active ? "Shift Active" : "Shift Not Started";
+      document.getElementById("shiftLabel").textContent = shift.active ? `Shift Active — ${currentEmpId}` : "Shift Not Started";
 
       const btnIn = document.getElementById("btnShiftIn");
       const btnOut = document.getElementById("btnShiftOut");
@@ -647,17 +585,25 @@
           document.getElementById("coordLine").textContent = `${lastPos.lat}, ${lastPos.lng}`;
           document.getElementById("trackLine").textContent = `${trackCount} track pts`;
 
-          sendToGM("live_ping", {
-            time: new Date().toISOString(),
-            pilot: document.getElementById("empName").value.trim(),
-            drone: document.getElementById("droneNo").value.trim(),
-            lat: lastPos.lat,
-            lng: lastPos.lng,
-            acc: lastPos.acc,
-            speed_kmh: speed ? Number((speed * 3.6).toFixed(1)) : 0
-          });
+          // Throttle sheet pings to once every 30s to keep Live_Track fast for 10 operators
+          const nowMs = Date.now();
+          if (nowMs - lastPingMs >= 30000) {
+            lastPingMs = nowMs;
+            sendToGM("live_ping", {
+              date: document.getElementById("todayDate").value,
+              time: new Date().toISOString(),
+              empId: currentEmpId,
+              pilot: document.getElementById("empName").value,
+              role: "Operator",
+              drone: document.getElementById("droneNo").value,
+              lat: lastPos.lat,
+              lng: lastPos.lng,
+              acc: lastPos.acc,
+              speed_kmh: speed ? Number((speed * 3.6).toFixed(1)) : 0
+            });
+          }
         },
-        (err) => { document.getElementById("gpsStatus").textContent = `GPS Error`; },
+        () => { document.getElementById("gpsStatus").textContent = "GPS Error"; },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
       );
       timerId = setInterval(updateTelemetry, 1000);
@@ -670,12 +616,12 @@
 
     function getBaseMeta() {
       return {
-        pilot: document.getElementById("empName").value.trim(),
-        empId: document.getElementById("empId").value.trim(),
-        drone: document.getElementById("droneNo").value.trim(),
+        empId: currentEmpId,
+        pilot: document.getElementById("empName").value,
+        role: "Operator",
+        drone: document.getElementById("droneNo").value,
         date: document.getElementById("todayDate").value,
         day: document.getElementById("todayDay").value,
-        workingTime: "7:00 AM - 6:00 PM",
         lat: lastPos ? lastPos.lat : "",
         lng: lastPos ? lastPos.lng : "",
         acc: lastPos ? lastPos.acc : ""
@@ -684,35 +630,25 @@
 
     // 1. Shift In
     document.getElementById("btnShiftIn").onclick = () => {
-      if (!document.getElementById("empName").value.trim()) {
-        alert("Please enter Operator Name first.");
-        return;
-      }
       const t = fmtTime();
       shift = { active: true, startMs: Date.now(), shiftInTime: t, shiftOutTime: "" };
-      write(KEYS.shift, shift);
+      write(keyFor("shift"), shift);
       field = { arrivalTime: "", exitTime: "" };
-      write(KEYS.field, field);
+      write(keyFor("field"), field);
       startGPS();
       syncButtons();
       updateTelemetry();
-      sendToGM("event", { ...getBaseMeta(), time: new Date().toISOString(), action: "SHIFT IN", notes: `In: ${t}` });
-      showToast("Shift started & live location sharing enabled.");
+      sendToGM("event", { ...getBaseMeta(), time: t, action: "SHIFT IN" });
+      showToast(`Shift started for ${currentEmpId}.`);
     };
 
-    // 2. Next Site Arrival
+    // 2. Site Arrival
     document.getElementById("btnSiteArrival").onclick = () => {
       const t = fmtTime();
       field.arrivalTime = t;
-      write(KEYS.field, field);
+      write(keyFor("field"), field);
       syncButtons();
-      sendToGM("event", {
-        ...getBaseMeta(),
-        time: new Date().toISOString(),
-        action: "SITE ARRIVAL",
-        farmer: document.getElementById("customerName").value.trim(),
-        notes: `Arrival: ${t}`
-      });
+      sendToGM("event", { ...getBaseMeta(), time: t, action: "SITE ARRIVAL" });
       showToast(`Site Arrival logged at ${t}.`);
     };
 
@@ -720,25 +656,19 @@
     document.getElementById("btnSiteExit").onclick = () => {
       const t = fmtTime();
       field.exitTime = t;
-      write(KEYS.field, field);
+      write(keyFor("field"), field);
       syncButtons();
-      sendToGM("event", {
-        ...getBaseMeta(),
-        time: new Date().toISOString(),
-        action: "SITE EXIT",
-        farmer: document.getElementById("customerName").value.trim(),
-        notes: `Exit: ${t}`
-      });
+      sendToGM("event", { ...getBaseMeta(), time: t, action: "SITE EXIT" });
       showToast(`Site Exit logged at ${t}. Ready to save.`);
     };
 
     // 4. Save Log & Reset for Next Field
-    document.getElementById("btnSaveLog").onclick = () => {
+    document.getElementById("btnSaveLog").onclick = async () => {
       const village = document.getElementById("villageName").value.trim();
       const customer = document.getElementById("customerName").value.trim();
       const acres = Number(document.getElementById("acres").value || 0);
       const money = Number(document.getElementById("money").value || 0);
-      const method = document.getElementById("payMethod").value;
+      const payMethod = document.getElementById("payMethod").value;
       const paymentId = document.getElementById("paymentId").value.trim();
       const photoFile = document.getElementById("proofPhoto").files[0];
 
@@ -746,36 +676,35 @@
         alert("Please enter Village Name, Customer Name, and Acres Covered.");
         return;
       }
-      if (method === "Online" && !paymentId && !photoFile) {
+      if (payMethod === "Online" && !paymentId && !photoFile) {
         alert("For Online payment, enter Payment ID or attach a Photo proof.");
         return;
       }
 
+      const proof = await fileToBase64(photoFile);
       const sqNo = history.length + 1;
-      const record = {
-        sqNo, customer, village, acres, money, method, paymentId,
-        hasPhoto: photoFile ? photoFile.name : "No",
-        arrivalTime: field.arrivalTime,
-        exitTime: field.exitTime
-      };
-
-      history.push(record);
-      write(KEYS.history, history);
+      history.push({ sqNo, customer, village, acres, money, payMethod, paymentId });
+      write(keyFor("history"), history);
       renderHistory();
 
       sendToGM("event", {
         ...getBaseMeta(),
-        time: new Date().toISOString(),
+        time: fmtTime(),
         action: `FIELD #${sqNo} SAVED`,
-        farmer: `${customer} (${village})`,
+        village,
+        customer,
+        arrivalTime: field.arrivalTime,
+        exitTime: field.exitTime,
         acres,
-        payload: `${method} | ₹${money}`,
-        notes: `In: ${field.arrivalTime}, Out: ${field.exitTime} | PayID: ${paymentId || "N/A"} | Photo: ${record.hasPhoto}`
+        payMethod,
+        money,
+        paymentId,
+        proofBase64: proof.base64,
+        proofMime: proof.mime
       });
 
-      // Reset for Next Location
       field = { arrivalTime: "", exitTime: "" };
-      write(KEYS.field, field);
+      write(keyFor("field"), field);
       document.getElementById("villageName").value = "";
       document.getElementById("customerName").value = "";
       document.getElementById("acres").value = "";
@@ -794,11 +723,11 @@
       const t = fmtTime();
       shift.active = false;
       shift.shiftOutTime = t;
-      write(KEYS.shift, shift);
+      write(keyFor("shift"), shift);
       stopGPS();
       syncButtons();
       updateTelemetry();
-      sendToGM("event", { ...getBaseMeta(), time: new Date().toISOString(), action: "SHIFT OUT", notes: `Out: ${t}` });
+      sendToGM("event", { ...getBaseMeta(), time: t, action: "SHIFT OUT" });
       document.getElementById("gpsStatus").textContent = "GPS Stopped";
       showToast(`Shift Out logged at ${t}.`);
     };
@@ -828,16 +757,13 @@
     }
 
     document.getElementById("btnResetDay").onclick = () => {
-      if (!confirm("Clear today's work history on this phone?")) return;
+      if (!confirm(`Clear today's history for ${currentEmpId}?`)) return;
       history = [];
-      write(KEYS.history, history);
+      write(keyFor("history"), history);
       renderHistory();
     };
 
-    renderHistory();
-    syncButtons();
-    updateTelemetry();
-    if (shift.active) startGPS();
+    applyOperator();
   </script>
 </body>
 </html>
