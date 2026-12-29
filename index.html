@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drone Tracker Pro</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #0b1220; --card: #131c2e; --input: #0d1526;
+      --text: #f1f5f9; --muted: #94a3b8; --border: #24324d;
+      --green: #22c55e; --green-dark: #052e16; --red: #ef4444; --red-bg: #3b1219;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
+    .app { max-width: 480px; margin: 0 auto; display: grid; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.4px; }
+    .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .pill { font-size: 0.68rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: #1e293b; color: var(--muted); white-space: nowrap; }
+    .pill.live { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .meta-bar { display: flex; gap: 8px; margin-top: 10px; }
+    .meta-bar input { flex: 1; font-size: 0.8rem; padding: 7px 10px; }
+    .status-box { background: #0f2520; border: 1px solid #1d4d3e; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .status-box.idle { background: var(--input); border-color: var(--border); }
+    .status-title { font-size: 0.82rem; font-weight: 700; color: #4ade80; }
+    .status-box.idle .status-title { color: var(--muted); }
+    .status-sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button { border: 1px solid var(--border); border-radius: 10px; padding: 11px 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; background: var(--input); color: var(--text); }
+    button small { display: block; font-weight: 400; font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-active { background: rgba(34, 197, 94, 0.18); border-color: var(--green); color: #4ade80; }
+    .btn-out { background: var(--red-bg); border-color: var(--red); color: #fca5a5; }
+    .btn-primary { width: 100%; background: var(--green); color: var(--green-dark); border: 0; padding: 12px; font-size: 0.86rem; }
+    #map { height: 190px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
+    input, textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 0.84rem; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--muted); }
+    .link-btn { background: none; border: 0; color: #38bdf8; padding: 0; font-size: 0.74rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1>DRONE TRACKER PRO</h1>
+          <div class="sub" id="gpsStatus">GPS: Waiting for shift start</div>
+        </div>
+        <div class="pill" id="livePill">● IDLE</div>
+      </div>
+      <div class="meta-bar">
+        <input id="pilotName" placeholder="Pilot Name" value="Ravi Kumar" />
+        <input id="droneId" placeholder="Drone / ID" value="Agras T40" />
+      </div>
+    </div>
+
+    <!-- Live Shift Status -->
+    <div class="status-box idle" id="statusBox">
+      <div>
+        <div class="status-title" id="shiftLabel">SHIFT NOT STARTED</div>
+        <div class="status-sub" id="telemetryLine">Timer: 00:00:00 | Phone: --% | Speed: 0 km/h</div>
+      </div>
+      <div id="pulseIcon" style="font-size:1.3rem;">📡</div>
+    </div>
+
+    <!-- Action Controls -->
+    <div class="btn-grid">
+      <button id="btnShiftIn">✔ SHIFT IN <small id="timeIn">Start live sharing</small></button>
+      <button id="btnSiteArrival" disabled>📍 SITE ARRIVAL <small id="timeArr">--:--</small></button>
+      <button id="btnSiteExit" disabled>⏱ SITE EXIT <small id="timeExit">--:--</small></button>
+      <button id="btnShiftOut" class="btn-out" disabled>↪ SHIFT OUT <small>Log out & stop sharing</small></button>
+    </div>
+
+    <!-- Live Map -->
+    <div class="card" style="padding:10px;">
+      <div id="map"></div>
+      <div class="sub" style="margin-top:8px;" id="coordLine">Coords: -- | Live breadcrumb points: 0</div>
+    </div>
+
+    <!-- Job Log Form -->
+    <div class="card">
+      <div class="form-grid">
+        <div>
+          <label>Target Farmer / Village</label>
+          <input id="farmer" placeholder="e.g. Vemsoor - Plot 4" />
+        </div>
+        <div>
+          <label>Acres Sprayed</label>
+          <input id="acres" type="number" step="0.1" min="0" placeholder="0.0" />
+        </div>
+        <div>
+          <label>Payload / Chemical</label>
+          <input id="payload" placeholder="e.g. 10L Nano Urea" />
+        </div>
+        <div>
+          <label>Battery / Notes</label>
+          <input id="notes" placeholder="Flight #3, swap done" />
+        </div>
+      </div>
+      <button class="btn-primary" id="btnSaveLog" style="margin-top:10px;">↻ SAVE LOG & UPDATE ADMIN</button>
+    </div>
+
+    <!-- Footer / Sync & Export -->
+    <div class="card footer-row">
+      <span id="syncInfo">Saved locally: 0 events | 0 track pts</span>
+      <span style="display:flex; gap:10px;">
+        <button class="link-btn" id="btnExport">Export CSV</button>
+        <button class="link-btn" id="btnClear" style="color:#f87171;">Clear</button>
+      </span>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const WEBHOOK_URL = ""; // Optional: paste your Google Apps Script / Firebase endpoint URL here
+    const KEYS = { logs: "dtp_logs_v1", track: "dtp_track_v1", shift: "dtp_shift_v1" };
+
+    const read = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
+    const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    let logs = read(KEYS.logs, []);
+    let track = read(KEYS.track, []);
+    let shift = read(KEYS.shift, { active: false, startTime: null });
+    let watchId = null;
+    let timerId = null;
+    let lastPos = null;
+    let phoneBatt = "--";
+
+    // Read device battery if supported
+    if (navigator.getBattery) {
+      navigator.getBattery().then((b) => {
+        const set = () => { phoneBatt = Math.round(b.level * 100); updateTelemetry(); };
+        set();
+        b.addEventListener("levelchange", set);
+      });
+    }
+
+    // Leaflet Map setup (satellite + labels fallback)
+    const map = L.map("map", { zoomControl: false }).setView([17.1423, 80.4511], 14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+    const routeLine = L.polyline(track.map((p) => [p.lat, p.lng]), { color: "#22c55e", weight: 4 }).addTo(map);
+    const marker = L.circleMarker([17.1423, 80.4511], { radius: 7, color: "#fff", fillColor: "#22c55e", fillOpacity: 1 }).addTo(map);
+
+    if (track.length) {
+      const last = track[track.length - 1];
+      marker.setLatLng([last.lat, last.lng]);
+      map.setView([last.lat, last.lng], 15);
+    }
+
+    const fmtTime = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const fmtDur = (ms) => {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((v) => String(v).padStart(2, "0")).join(":");
+    };
+
+    function updateTelemetry() {
+      const elapsed = shift.active && shift.startTime ? fmtDur(Date.now() - shift.startTime) : "00:00:00";
+      const spd = lastPos && lastPos.speed ? (lastPos.speed * 3.6).toFixed(1) : "0";
+      document.getElementById("telemetryLine").textContent = `Timer: ${elapsed} | Phone: ${phoneBatt}% | Speed: ${spd} km/h`;
+      document.getElementById("syncInfo").textContent = `Saved locally: ${logs.length} events | ${track.length} track pts`;
+    }
+
+    function setShiftUI(active) {
+      const pill = document.getElementById("livePill");
+      const box = document.getElementById("statusBox");
+      pill.textContent = active ? "● LIVE SHARING ACTIVE" : "● IDLE";
+      pill.classList.toggle("live", active);
+      box.classList.toggle("idle", !active);
+      document.getElementById("shiftLabel").textContent = active ? "LIVE SHIFT TRACKING ACTIVE" : "SHIFT NOT STARTED";
+      document.getElementById("btnShiftIn").disabled = active;
+      document.getElementById("btnSiteArrival").disabled = !active;
+      document.getElementById("btnSiteExit").disabled = !active;
+      document.getElementById("btnShiftOut").disabled = !active;
+    }
+
+    async function syncServer(type, payload) {
+      if (!WEBHOOK_URL || !navigator.onLine) return;
+      try {
+        await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, ...payload })
+        });
+      } catch (_) { /* Keeps local copy for later CSV export */ }
+    }
+
+    function pushTrackPoint(pos) {
+      const { latitude, longitude, accuracy, speed } = pos.coords;
+      lastPos = { lat: latitude, lng: longitude, acc: Math.round(accuracy), speed: speed || 0 };
+      const pt = {
+        time: new Date().toISOString(),
+        pilot: document.getElementById("pilotName").value.trim(),
+        drone: document.getElementById("droneId").value.trim(),
+        lat: Number(latitude.toFixed(6)),
+        lng: Number(longitude.toFixed(6)),
+        acc: Math.round(accuracy),
+        speed_kmh: speed ? Number((speed * 3.6).toFixed(1)) : 0
+      };
+      track.push(pt);
+      write(KEYS.track, track);
+
+      routeLine.addLatLng([pt.lat, pt.lng]);
+      marker.setLatLng([pt.lat, pt.lng]);
+      map.panTo([pt.lat, pt.lng]);
+
+      document.getElementById("gpsStatus").textContent = `GPS Status: High Accuracy (±${pt.acc}m)`;
+      document.getElementById("coordLine").textContent = `Coords: ${pt.lat}, ${pt.lng} | Live breadcrumb points: ${track.length}`;
+      updateTelemetry();
+      syncServer("live_ping", pt);
+    }
+
+    function startLiveTracking() {
+      if (!navigator.geolocation) { alert("Geolocation not supported."); return; }
+      watchId = navigator.geolocation.watchPosition(
+        pushTrackPoint,
+        (err) => { document.getElementById("gpsStatus").textContent = `GPS Error: ${err.message}`; },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+      timerId = setInterval(updateTelemetry, 1000);
+    }
+
+    function stopLiveTracking() {
+      if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+      if (timerId !== null) { clearInterval(timerId); timerId = null; }
+    }
+
+    function recordEvent(action) {
+      const now = new Date().toISOString();
+      const entry = {
+        time: now,
+        pilot: document.getElementById("pilotName").value.trim(),
+        drone: document.getElementById("droneId").value.trim(),
+        action,
+        farmer: document.getElementById("farmer").value.trim(),
+        acres: document.getElementById("acres").value,
+        payload: document.getElementById("payload").value.trim(),
+        notes: document.getElementById("notes").value.trim(),
+        lat: lastPos ? lastPos.lat : "",
+        lng: lastPos ? lastPos.lng : "",
+        acc: lastPos ? lastPos.acc : ""
+      };
+      logs.push(entry);
+      write(KEYS.logs, logs);
+      updateTelemetry();
+      syncServer("event", entry);
+      return now;
+    }
+
+    document.getElementById("btnShiftIn").onclick = () => {
+      shift = { active: true, startTime: Date.now() };
+      write(KEYS.shift, shift);
+      setShiftUI(true);
+      startLiveTracking();
+      document.getElementById("timeIn").textContent = fmtTime(recordEvent("SHIFT IN"));
+    };
+
+    document.getElementById("btnSiteArrival").onclick = () => {
+      document.getElementById("timeArr").textContent = fmtTime(recordEvent("SITE ARRIVAL"));
+    };
+
+    document.getElementById("btnSiteExit").onclick = () => {
+      document.getElementById("timeExit").textContent = fmtTime(recordEvent("SITE EXIT"));
+    };
+
+    document.getElementById("btnShiftOut").onclick = () => {
+      if (!confirm("End shift and stop live location sharing?")) return;
+      recordEvent("SHIFT OUT");
+      shift = { active: false, startTime: null };
+      write(KEYS.shift, shift);
+      stopLiveTracking();
+      setShiftUI(false);
+      document.getElementById("gpsStatus").textContent = "GPS: Live sharing stopped";
+    };
+
+    document.getElementById("btnSaveLog").onclick = () => {
+      recordEvent("JOB LOG");
+      document.getElementById("acres").value = "";
+      document.getElementById("notes").value = "";
+      alert("Log saved" + (WEBHOOK_URL ? " & synced to admin." : " locally."));
+    };
+
+    document.getElementById("btnExport").onclick = () => {
+      if (!logs.length && !track.length) return alert("No data to export.");
+      const headers = ["record_type","time","pilot","drone","action","farmer","acres","payload","notes","lat","lng","acc","speed_kmh"];
+      const rows = [
+        ...logs.map((r) => ({ record_type: "EVENT", ...r, speed_kmh: "" })),
+        ...track.map((p) => ({ record_type: "GPS_PING", time: p.time, pilot: p.pilot, drone: p.drone, action: "LIVE", farmer: "", acres: "", payload: "", notes: "", lat: p.lat, lng: p.lng, acc: p.acc, speed_kmh: p.speed_kmh }))
+      ];
+      const csv = [headers.join(","), ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `drone_tracker_pro_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    };
+
+    document.getElementById("btnClear").onclick = () => {
+      if (!confirm("Delete all local logs and GPS route history?")) return;
+      logs = []; track = [];
+      write(KEYS.logs, logs); write(KEYS.track, track);
+      routeLine.setLatLngs([]);
+      updateTelemetry();
+    };
+
+    // Restore active shift on reload
+    if (shift.active) { setShiftUI(true); startLiveTracking(); }
+    updateTelemetry();
+  </script>
+</body>
+</html>
