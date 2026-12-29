@@ -3,166 +3,483 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APEX Drones - Operations Tracker</title>
+  <title>APEX Drones — Operations</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #0b1220; --card: #131c2e; --input: #0d1526;
-      --text: #f1f5f9; --muted: #94a3b8; --border: #24324d;
-      --green: #22c55e; --green-dark: #052e16;
-      --blue: #38bdf8; --red: #ef4444; --red-bg: #3b1219; --amber: #f59e0b;
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-alt: #f5f5f7;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --border: rgba(0, 0, 0, 0.08);
+      --blue: #0071e3;
+      --blue-hover: #0077ed;
+      --green: #34c759;
+      --green-soft: rgba(52, 199, 89, 0.12);
+      --green-text: #1b7e34;
+      --red: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.1);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      --radius: 20px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
-    .app { max-width: 520px; margin: 0 auto; display: grid; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.3px; }
-    .sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-    .pill { font-size: 0.68rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: #1e293b; color: var(--muted); white-space: nowrap; }
-    .pill.live { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
-    input, select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 0.84rem; }
-    input[readonly] { opacity: 0.85; color: #cbd5e1; }
-    .status-box { background: #0f2520; border: 1px solid #1d4d3e; border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
-    .status-box.idle { background: var(--input); border-color: var(--border); }
-    .status-title { font-size: 0.82rem; font-weight: 700; color: #4ade80; }
-    .status-box.idle .status-title { color: var(--muted); }
-    .status-sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button { border: 1px solid var(--border); border-radius: 10px; padding: 11px 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; background: var(--input); color: var(--text); }
-    button small { display: block; font-weight: 400; font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
-    button:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-done { background: rgba(34, 197, 94, 0.16); border-color: var(--green); color: #4ade80; }
-    .btn-step { background: rgba(56, 189, 248, 0.14); border-color: var(--blue); color: #7dd3fc; }
-    .btn-out { background: var(--red-bg); border-color: var(--red); color: #fca5a5; }
-    .btn-primary { width: 100%; background: var(--green); color: var(--green-dark); border: 0; padding: 13px; font-size: 0.9rem; margin-top: 10px; }
-    #map { height: 165px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; }
-    .section-title { font-size: 0.8rem; font-weight: 700; color: var(--blue); margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .toast { font-size: 0.78rem; color: #86efac; margin-top: 8px; min-height: 1.1em; text-align: center; }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+
+    /* Frosted Glass Sticky Header */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e8e8ed;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #86868b;
+    }
+
+    .pill.live {
+      background: var(--green-soft);
+      color: var(--green-text);
+    }
+
+    .pill.live .dot {
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.25);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin: 0 0 12px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+    @media (max-width: 520px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      background: #ffffff;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
+    }
+
+    input[readonly] {
+      color: var(--text-secondary);
+      background: #f0f0f3;
+    }
+
+    input[type="file"] {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      background: #fafafa;
+    }
+
+    /* Live Shift Banner */
+    .shift-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: all 0.25s ease;
+    }
+
+    .shift-banner.active {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+      border-color: rgba(52, 199, 89, 0.35);
+    }
+
+    .shift-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .shift-banner.active .shift-title {
+      color: var(--green-text);
+    }
+
+    .shift-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    /* Apple-style Buttons */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    button small {
+      font-size: 0.72rem;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
+
+    .btn-soft { background: #e8e8ed; color: var(--text); }
+    .btn-soft:hover:not(:disabled) { background: #dcdce2; }
+
+    .btn-done { background: var(--green-soft); color: var(--green-text); }
+
+    .btn-out { background: var(--red-soft); color: var(--red); }
+    .btn-out:hover:not(:disabled) { background: rgba(255, 59, 48, 0.16); }
+
+    .btn-save {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #fff;
+      font-size: 0.92rem;
+    }
+
+    .btn-save:hover:not(:disabled) { background: #333336; }
+
+    /* Map */
+    .map-card { padding: 10px; }
+    #map {
+      height: 195px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #e5e5ea;
+    }
+    .coord-bar {
+      padding: 10px 8px 4px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .toast {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--green-text);
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+
+    /* Clean Apple Table */
+    .table-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .link-danger {
+      background: none;
+      border: 0;
+      color: var(--red);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-    tfoot td { font-weight: 700; color: #4ade80; border-top: 2px solid var(--border); border-bottom: 0; padding-top: 10px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 11px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+
+    tfoot td {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      border-top: 2px solid var(--border);
+      border-bottom: 0;
+      padding-top: 12px;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
     .hidden { display: none; }
-    .link-danger { background: none; border: 0; color: #f87171; padding: 0; font-size: 0.72rem; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Header & Operator Info -->
-    <div class="card">
-      <div class="top">
-        <div>
-          <h1>APEX DRONES TRACKER</h1>
-          <div class="sub">Working Time: <strong>7:00 AM – 6:00 PM</strong> | <span id="gpsStatus">GPS Idle</span></div>
-        </div>
-        <div class="pill" id="livePill">● OFFLINE</div>
+  <!-- Sticky Frosted Nav -->
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <h1>APEX Drones</h1>
+        <span>Working Hours: 7:00 AM – 6:00 PM · <strong id="gpsStatus">GPS Idle</strong></span>
       </div>
+      <div class="pill" id="livePill"><span class="dot"></span>Offline</div>
+    </div>
+  </header>
 
-      <div class="grid-3" style="margin-top: 12px;">
+  <main class="container">
+    <!-- Operator Details -->
+    <section class="card">
+      <p class="section-eyebrow">Operator & Shift</p>
+      <div class="grid-3">
         <div>
-          <label>Operator Name</label>
-          <input id="empName" placeholder="Name" />
+          <label for="empName">Operator Name</label>
+          <input id="empName" placeholder="Full Name" />
         </div>
         <div>
-          <label>Employee ID</label>
+          <label for="empId">Employee ID</label>
           <input id="empId" placeholder="EMP-01" />
         </div>
         <div>
-          <label>Drone No</label>
+          <label for="droneNo">Drone No</label>
           <input id="droneNo" placeholder="DR-01" />
         </div>
       </div>
-
-      <div class="grid-2" style="margin-top: 8px;">
+      <div class="grid-2" style="margin-top: 12px;">
         <div>
-          <label>Date</label>
+          <label for="todayDate">Date</label>
           <input id="todayDate" readonly />
         </div>
         <div>
-          <label>Day</label>
+          <label for="todayDay">Day</label>
           <input id="todayDay" readonly />
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Live Shift Status Bar -->
-    <div class="status-box idle" id="statusBox">
+    <!-- Live Shift Status -->
+    <section class="shift-banner" id="shiftBanner">
       <div>
-        <div class="status-title" id="shiftLabel">SHIFT NOT STARTED</div>
-        <div class="status-sub" id="telemetryLine">Timer: 00:00:00 | Live Sharing: OFF</div>
+        <div class="shift-title" id="shiftLabel">Shift Not Started</div>
+        <div class="shift-sub" id="telemetryLine">Live location sharing is off</div>
       </div>
-      <div style="font-size:1.2rem;">📡</div>
-    </div>
+      <div class="timer-display" id="timerDisplay">00:00:00</div>
+    </section>
 
-    <!-- Shift In / Shift Out -->
+    <!-- Shift In / Shift Out Controls -->
     <div class="btn-grid">
-      <button id="btnShiftIn">✔ SHIFT IN <small id="timeShiftIn">Start shift & live GPS</small></button>
-      <button id="btnShiftOut" class="btn-out" disabled>↪ SHIFT OUT <small id="timeShiftOut">End shift & stop GPS</small></button>
+      <button id="btnShiftIn" class="btn-blue">
+        Shift In
+        <small id="timeShiftIn">Start shift & live GPS</small>
+      </button>
+      <button id="btnShiftOut" class="btn-out" disabled>
+        Shift Out
+        <small id="timeShiftOut">End shift & stop GPS</small>
+      </button>
     </div>
 
     <!-- Live Map -->
-    <div class="card" style="padding:10px;">
+    <section class="card map-card">
       <div id="map"></div>
-      <div class="sub" style="margin-top:6px;" id="coordLine">Coords: -- | Track points: 0</div>
-    </div>
+      <div class="coord-bar">
+        <span id="coordLine">Coordinates: --</span>
+        <span id="trackLine">0 track pts</span>
+      </div>
+    </section>
 
-    <!-- Next Field / Site Workflow -->
-    <div class="card" id="fieldCard">
-      <div class="section-title">Current / Next Location & Field Entry</div>
-
-      <div class="btn-grid" style="margin-bottom: 10px;">
-        <button id="btnSiteArrival" class="btn-step" disabled>📍 NEXT SITE ARRIVAL <small id="timeArrival">Tap when at field</small></button>
-        <button id="btnSiteExit" class="btn-step" disabled>⏱ SITE EXIT <small id="timeExit">Tap after spraying</small></button>
+    <!-- Next Location & Field Entry -->
+    <section class="card">
+      <p class="section-eyebrow">Next Location & Field Entry</p>
+      <div class="btn-grid" style="margin-bottom: 16px;">
+        <button id="btnSiteArrival" class="btn-soft" disabled>
+          Next Site Arrival
+          <small id="timeArrival">Tap when at field</small>
+        </button>
+        <button id="btnSiteExit" class="btn-soft" disabled>
+          Site Exit
+          <small id="timeExit">Tap after spraying</small>
+        </button>
       </div>
 
       <div class="grid-2">
         <div>
-          <label>Village Name</label>
+          <label for="villageName">Village Name</label>
           <input id="villageName" placeholder="e.g. Vemsoor" />
         </div>
         <div>
-          <label>Customer Name</label>
+          <label for="customerName">Customer Name</label>
           <input id="customerName" placeholder="Farmer Name" />
         </div>
         <div>
-          <label>Acres Covered</label>
+          <label for="acres">Acres Covered</label>
           <input id="acres" type="number" step="0.1" min="0" placeholder="0.0" />
         </div>
         <div>
-          <label>Money Collected (₹)</label>
+          <label for="money">Money Collected (₹)</label>
           <input id="money" type="number" step="1" min="0" placeholder="0" />
         </div>
         <div>
-          <label>Collection Method</label>
+          <label for="payMethod">Collection Method</label>
           <select id="payMethod">
             <option value="Cash">Cash</option>
             <option value="Online">Online (UPI / Bank)</option>
           </select>
         </div>
         <div id="payIdWrap" class="hidden">
-          <label>Payment ID / UTR No</label>
+          <label for="paymentId">Payment ID / UTR No</label>
           <input id="paymentId" placeholder="UPI Ref / Txn ID" />
         </div>
       </div>
 
-      <div style="margin-top: 8px;">
-        <label>Proof of Payment (Photo - optional for Cash, recommended for Online)</label>
+      <div style="margin-top: 12px;">
+        <label for="proofPhoto">Proof of Payment (Photo)</label>
         <input id="proofPhoto" type="file" accept="image/*" capture="environment" />
       </div>
 
-      <button class="btn-primary" id="btnSaveLog" disabled>✔ SAVE LOG & UPDATE GM</button>
+      <button class="btn-save" id="btnSaveLog" disabled>Save Log & Update GM</button>
       <div class="toast" id="toastMsg"></div>
-    </div>
+    </section>
 
-    <!-- In-App Text History (No Export Button) -->
-    <div class="card">
-      <div class="top" style="margin-bottom:8px;">
-        <div class="section-title" style="margin:0;">Work History (Text View)</div>
+    <!-- Work History (Text View Only) -->
+    <section class="card">
+      <div class="table-head">
+        <p class="section-eyebrow" style="margin: 0;">Work History</p>
         <button class="link-danger" id="btnResetDay">Clear Day</button>
       </div>
       <div class="table-wrap">
@@ -172,24 +489,24 @@
               <th>Sq</th>
               <th>Customer</th>
               <th>Village</th>
-              <th>Acres</th>
-              <th>Money (₹)</th>
+              <th class="num">Acres</th>
+              <th class="num">Money</th>
             </tr>
           </thead>
           <tbody id="historyBody">
-            <tr><td colspan="5" style="color:#94a3b8; text-align:center;">No fields saved yet.</td></tr>
+            <tr><td colspan="5" style="color:#6e6e73; text-align:center; padding: 20px 0;">No fields saved yet.</td></tr>
           </tbody>
           <tfoot>
             <tr>
-              <td colspan="3">TOTAL</td>
-              <td id="totalAcres">0.0</td>
-              <td id="totalMoney">₹0</td>
+              <td colspan="3">Total</td>
+              <td class="num" id="totalAcres">0.0</td>
+              <td class="num" id="totalMoney">₹0</td>
             </tr>
           </tfoot>
         </table>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
@@ -197,21 +514,21 @@
     const WEBHOOK_URL = "";
 
     const KEYS = {
-      profile: "apex_profile_v2",
-      shift: "apex_shift_v2",
-      field: "apex_field_v2",
-      history: "apex_history_v2"
+      profile: "apex_profile_v3",
+      shift: "apex_shift_v3",
+      field: "apex_field_v3",
+      history: "apex_history_v3"
     };
 
     const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
     const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-    // Set Date & Day automatically
+    // Auto Date & Day
     const nowInit = new Date();
     document.getElementById("todayDate").value = nowInit.toLocaleDateString("en-IN");
     document.getElementById("todayDay").value = nowInit.toLocaleDateString("en-IN", { weekday: "long" });
 
-    // Load saved profile & state
+    // Load saved operator profile
     const profile = read(KEYS.profile, { name: "", empId: "", droneNo: "" });
     document.getElementById("empName").value = profile.name || "";
     document.getElementById("empId").value = profile.empId || "";
@@ -235,7 +552,7 @@
     let timerId = null;
     let lastPos = null;
 
-    // Payment method toggle (show Payment ID when Online)
+    // Payment method toggle
     const payMethodEl = document.getElementById("payMethod");
     const payIdWrap = document.getElementById("payIdWrap");
     function togglePayId() {
@@ -247,8 +564,8 @@
     // Leaflet Map
     const map = L.map("map", { zoomControl: false }).setView([17.1423, 80.4511], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
-    const routeLine = L.polyline([], { color: "#22c55e", weight: 4 }).addTo(map);
-    const marker = L.circleMarker([17.1423, 80.4511], { radius: 7, color: "#fff", fillColor: "#22c55e", fillOpacity: 1 }).addTo(map);
+    const routeLine = L.polyline([], { color: "#0071e3", weight: 4 }).addTo(map);
+    const marker = L.circleMarker([17.1423, 80.4511], { radius: 7, color: "#fff", weight: 2, fillColor: "#0071e3", fillOpacity: 1 }).addTo(map);
 
     const fmtTime = (d = new Date()) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const fmtDur = (ms) => {
@@ -257,8 +574,9 @@
     };
 
     function showToast(msg) {
-      document.getElementById("toastMsg").textContent = msg;
-      setTimeout(() => { if (document.getElementById("toastMsg").textContent === msg) document.getElementById("toastMsg").textContent = ""; }, 4000);
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 4000);
     }
 
     async function sendToGM(type, payload) {
@@ -275,16 +593,19 @@
 
     function updateTelemetry() {
       const elapsed = shift.active && shift.startMs ? fmtDur(Date.now() - shift.startMs) : "00:00:00";
-      document.getElementById("telemetryLine").textContent = `Timer: ${elapsed} | Live Sharing: ${shift.active ? "ON" : "OFF"}`;
+      document.getElementById("timerDisplay").textContent = elapsed;
+      document.getElementById("telemetryLine").textContent = shift.active
+        ? "Live location sharing is active"
+        : "Live location sharing is off";
     }
 
     function syncButtons() {
       const pill = document.getElementById("livePill");
-      const box = document.getElementById("statusBox");
-      pill.textContent = shift.active ? "● LIVE SHARING" : "● OFFLINE";
+      const banner = document.getElementById("shiftBanner");
+      pill.innerHTML = `<span class="dot"></span>${shift.active ? "Live" : "Offline"}`;
       pill.classList.toggle("live", shift.active);
-      box.classList.toggle("idle", !shift.active);
-      document.getElementById("shiftLabel").textContent = shift.active ? "SHIFT ACTIVE (7AM – 6PM)" : "SHIFT NOT STARTED";
+      banner.classList.toggle("active", shift.active);
+      document.getElementById("shiftLabel").textContent = shift.active ? "Shift Active" : "Shift Not Started";
 
       const btnIn = document.getElementById("btnShiftIn");
       const btnOut = document.getElementById("btnShiftOut");
@@ -294,17 +615,16 @@
 
       btnIn.disabled = shift.active;
       btnOut.disabled = !shift.active;
-      btnIn.classList.toggle("btn-done", shift.active);
+      btnIn.className = shift.active ? "btn-done" : "btn-blue";
       document.getElementById("timeShiftIn").textContent = shift.shiftInTime ? `In: ${shift.shiftInTime}` : "Start shift & live GPS";
       document.getElementById("timeShiftOut").textContent = shift.shiftOutTime ? `Out: ${shift.shiftOutTime}` : "End shift & stop GPS";
 
-      // Field workflow buttons
       btnArr.disabled = !shift.active || Boolean(field.arrivalTime);
-      btnArr.classList.toggle("btn-done", Boolean(field.arrivalTime));
+      btnArr.className = field.arrivalTime ? "btn-done" : "btn-soft";
       document.getElementById("timeArrival").textContent = field.arrivalTime ? `Arrived: ${field.arrivalTime}` : "Tap when at field";
 
       btnExit.disabled = !shift.active || !field.arrivalTime || Boolean(field.exitTime);
-      btnExit.classList.toggle("btn-done", Boolean(field.exitTime));
+      btnExit.className = field.exitTime ? "btn-done" : "btn-soft";
       document.getElementById("timeExit").textContent = field.exitTime ? `Exited: ${field.exitTime}` : "Tap after spraying";
 
       btnSave.disabled = !shift.active || !field.arrivalTime || !field.exitTime;
@@ -323,8 +643,9 @@
           routeLine.addLatLng([lastPos.lat, lastPos.lng]);
           marker.setLatLng([lastPos.lat, lastPos.lng]);
           map.panTo([lastPos.lat, lastPos.lng]);
-          document.getElementById("gpsStatus").textContent = `GPS OK (±${lastPos.acc}m)`;
-          document.getElementById("coordLine").textContent = `Coords: ${lastPos.lat}, ${lastPos.lng} | Track points: ${trackCount}`;
+          document.getElementById("gpsStatus").textContent = `GPS ±${lastPos.acc}m`;
+          document.getElementById("coordLine").textContent = `${lastPos.lat}, ${lastPos.lng}`;
+          document.getElementById("trackLine").textContent = `${trackCount} track pts`;
 
           sendToGM("live_ping", {
             time: new Date().toISOString(),
@@ -336,7 +657,7 @@
             speed_kmh: speed ? Number((speed * 3.6).toFixed(1)) : 0
           });
         },
-        (err) => { document.getElementById("gpsStatus").textContent = `GPS Error: ${err.message}`; },
+        (err) => { document.getElementById("gpsStatus").textContent = `GPS Error`; },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
       );
       timerId = setInterval(updateTelemetry, 1000);
@@ -376,10 +697,10 @@
       syncButtons();
       updateTelemetry();
       sendToGM("event", { ...getBaseMeta(), time: new Date().toISOString(), action: "SHIFT IN", notes: `In: ${t}` });
-      showToast("Shift started & live location sharing ON.");
+      showToast("Shift started & live location sharing enabled.");
     };
 
-    // 2. Site Arrival
+    // 2. Next Site Arrival
     document.getElementById("btnSiteArrival").onclick = () => {
       const t = fmtTime();
       field.arrivalTime = t;
@@ -392,7 +713,7 @@
         farmer: document.getElementById("customerName").value.trim(),
         notes: `Arrival: ${t}`
       });
-      showToast(`Site Arrival logged at ${t}`);
+      showToast(`Site Arrival logged at ${t}.`);
     };
 
     // 3. Site Exit
@@ -408,10 +729,10 @@
         farmer: document.getElementById("customerName").value.trim(),
         notes: `Exit: ${t}`
       });
-      showToast(`Site Exit logged at ${t}. Now tap Save Log & Update GM.`);
+      showToast(`Site Exit logged at ${t}. Ready to save.`);
     };
 
-    // 4. Save Log & Update GM -> Reset fields for NEXT LOCATION
+    // 4. Save Log & Reset for Next Field
     document.getElementById("btnSaveLog").onclick = () => {
       const village = document.getElementById("villageName").value.trim();
       const customer = document.getElementById("customerName").value.trim();
@@ -426,19 +747,13 @@
         return;
       }
       if (method === "Online" && !paymentId && !photoFile) {
-        alert("For Online payment, please enter Payment ID or attach a Photo proof.");
+        alert("For Online payment, enter Payment ID or attach a Photo proof.");
         return;
       }
 
       const sqNo = history.length + 1;
       const record = {
-        sqNo,
-        customer,
-        village,
-        acres,
-        money,
-        method,
-        paymentId,
+        sqNo, customer, village, acres, money, method, paymentId,
         hasPhoto: photoFile ? photoFile.name : "No",
         arrivalTime: field.arrivalTime,
         exitTime: field.exitTime
@@ -458,7 +773,7 @@
         notes: `In: ${field.arrivalTime}, Out: ${field.exitTime} | PayID: ${paymentId || "N/A"} | Photo: ${record.hasPhoto}`
       });
 
-      // Reset form & field timers for NEXT FIELD automatically
+      // Reset for Next Location
       field = { arrivalTime: "", exitTime: "" };
       write(KEYS.field, field);
       document.getElementById("villageName").value = "";
@@ -470,7 +785,7 @@
       document.getElementById("payMethod").value = "Cash";
       togglePayId();
       syncButtons();
-      showToast(`Field #${sqNo} saved & sent to GM. Ready for next location!`);
+      showToast(`Field #${sqNo} saved & sent to GM. Ready for next location.`);
     };
 
     // 5. Shift Out
@@ -488,11 +803,10 @@
       showToast(`Shift Out logged at ${t}.`);
     };
 
-    // Render Text History + Totals
     function renderHistory() {
       const tbody = document.getElementById("historyBody");
       if (!history.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:#94a3b8; text-align:center;">No fields saved yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#6e6e73; text-align:center; padding: 20px 0;">No fields saved yet.</td></tr>`;
         document.getElementById("totalAcres").textContent = "0.0";
         document.getElementById("totalMoney").textContent = "₹0";
         return;
@@ -505,8 +819,8 @@
           <td>${r.sqNo}</td>
           <td>${r.customer}</td>
           <td>${r.village}</td>
-          <td>${Number(r.acres).toFixed(1)}</td>
-          <td>₹${Number(r.money).toLocaleString("en-IN")}</td>
+          <td class="num">${Number(r.acres).toFixed(1)}</td>
+          <td class="num">₹${Number(r.money).toLocaleString("en-IN")}</td>
         </tr>`;
       }).join("");
       document.getElementById("totalAcres").textContent = sumAcres.toFixed(1);
@@ -514,13 +828,12 @@
     }
 
     document.getElementById("btnResetDay").onclick = () => {
-      if (!confirm("Clear today's text history on this phone?")) return;
+      if (!confirm("Clear today's work history on this phone?")) return;
       history = [];
       write(KEYS.history, history);
       renderHistory();
     };
 
-    // Restore state on page reload
     renderHistory();
     syncButtons();
     updateTelemetry();
